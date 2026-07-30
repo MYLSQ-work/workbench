@@ -1,0 +1,1674 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#8b5cf6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="工作台">
+<meta name="description" content="个人专属工作台 - 生活、健身、爱好、树洞">
+<title>我的工作台 · Personal Workbench</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ============ CSS 变量：主题色 ============ */
+:root{
+  --bg-grad: linear-gradient(135deg,#e0c3fc 0%,#a8c8ec 45%,#c4f1f9 100%);
+  --blob-1:#c084fc; --blob-2:#f0abfc; --blob-3:#93c5fd; --blob-4:#fbcfe8;
+  --glass-bg:rgba(255,255,255,.28);
+  --glass-bg-strong:rgba(255,255,255,.42);
+  --glass-border:rgba(255,255,255,.45);
+  --glass-shadow:0 8px 32px rgba(31,38,135,.15);
+  --glass-inset:inset 0 1px 1px rgba(255,255,255,.5);
+  --text:#3b3355;
+  --text-soft:#6b6485;
+  --text-mute:#9b94b0;
+  --primary:#8b5cf6;
+  --primary-2:#6366f1;
+  --accent-pink:#f472b6;
+  --accent-cyan:#22d3ee;
+  --accent-amber:#fbbf24;
+  --ok:#34d399; --warn:#fbbf24; --danger:#f87171;
+  --input-bg:rgba(255,255,255,.4);
+  --input-border:rgba(255,255,255,.5);
+  --radius:20px;
+  --radius-sm:12px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg-grad:linear-gradient(135deg,#1e1b4b 0%,#312e6e 45%,#0f2a3a 100%);
+    --blob-1:#7c3aed; --blob-2:#9333ea; --blob-3:#2563eb; --blob-4:#db2777;
+    --glass-bg:rgba(30,30,55,.45);
+    --glass-bg-strong:rgba(40,40,70,.6);
+    --glass-border:rgba(255,255,255,.12);
+    --glass-shadow:0 8px 32px rgba(0,0,0,.4);
+    --glass-inset:inset 0 1px 1px rgba(255,255,255,.08);
+    --text:#e7e3f5;
+    --text-soft:#b8b0d0;
+    --text-mute:#7a7396;
+    --input-bg:rgba(255,255,255,.08);
+    --input-border:rgba(255,255,255,.15);
+  }
+}
+
+/* ============ Reset & Base ============ */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:'Noto Sans SC',-apple-system,system-ui,sans-serif;
+  color:var(--text);
+  background:var(--bg-grad);
+  background-size:200% 200%;
+  animation:bgShift 24s ease infinite;
+  min-height:100vh;
+  overflow-x:hidden;
+  line-height:1.55;
+}
+@keyframes bgShift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+
+/* 浮动光斑 */
+.blob{position:fixed;border-radius:50%;filter:blur(70px);opacity:.55;pointer-events:none;z-index:0}
+.blob-1{background:var(--blob-1);width:42vw;height:42vw;top:-12%;left:-8%;animation:float1 22s ease-in-out infinite}
+.blob-2{background:var(--blob-2);width:38vw;height:38vw;bottom:-15%;right:-10%;animation:float2 28s ease-in-out infinite}
+.blob-3{background:var(--blob-3);width:30vw;height:30vw;top:35%;left:45%;animation:float3 25s ease-in-out infinite}
+.blob-4{background:var(--blob-4);width:24vw;height:24vw;top:60%;left:15%;animation:float1 30s ease-in-out infinite reverse}
+@keyframes float1{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(8vw,6vh) scale(1.12)}}
+@keyframes float2{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-6vw,-8vh) scale(.9)}}
+@keyframes float3{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-5vw,5vh) scale(1.15)}}
+
+/* ============ 玻璃通用类 ============ */
+.glass{
+  background:var(--glass-bg);
+  backdrop-filter:blur(16px) saturate(180%);
+  -webkit-backdrop-filter:blur(16px) saturate(180%);
+  border:1px solid var(--glass-border);
+  border-radius:var(--radius);
+  box-shadow:var(--glass-shadow),var(--glass-inset);
+}
+.glass-strong{
+  background:var(--glass-bg-strong);
+  backdrop-filter:blur(20px) saturate(180%);
+  -webkit-backdrop-filter:blur(20px) saturate(180%);
+  border:1px solid var(--glass-border);
+  border-radius:var(--radius);
+  box-shadow:var(--glass-shadow),var(--glass-inset);
+}
+
+/* ============ 布局 ============ */
+.app{position:relative;z-index:1;display:flex;min-height:100vh}
+
+/* 侧边栏 */
+.sidebar{
+  width:230px;flex-shrink:0;
+  padding:24px 16px;
+  display:flex;flex-direction:column;gap:6px;
+  position:sticky;top:0;height:100vh;
+  border-radius:0;border-left:none;border-top:none;border-bottom:none;
+}
+.logo{font-size:1.3rem;font-weight:700;margin-bottom:18px;padding:0 8px;display:flex;align-items:center;gap:8px}
+.logo .moon{filter:drop-shadow(0 0 8px rgba(192,132,252,.6))}
+.nav-section{font-size:.72rem;color:var(--text-mute);text-transform:uppercase;letter-spacing:.08em;padding:14px 10px 6px}
+.nav-btn{
+  display:flex;align-items:center;gap:12px;
+  width:100%;padding:11px 14px;
+  background:transparent;border:none;border-radius:var(--radius-sm);
+  color:var(--text-soft);font-size:.95rem;font-family:inherit;cursor:pointer;
+  transition:all .25s ease;text-align:left;
+}
+.nav-btn:hover{background:rgba(255,255,255,.22);color:var(--text)}
+.dark-mode .nav-btn:hover{background:rgba(255,255,255,.06)}
+.nav-btn .ic{font-size:1.15rem;width:22px;text-align:center}
+.nav-btn.active{
+  background:linear-gradient(135deg,rgba(139,92,246,.25),rgba(99,102,241,.18));
+  color:var(--primary);font-weight:500;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.3);
+}
+.dark-mode .nav-btn.active{color:#c4b5fd}
+.sidebar-spacer{flex:1}
+.sidebar-footer{display:flex;flex-direction:column;gap:6px;padding-top:10px;border-top:1px solid var(--glass-border)}
+.sidebar-footer .nav-btn{font-size:.85rem;padding:8px 14px}
+
+/* 主区 */
+.main{flex:1;padding:22px 28px 60px;min-width:0}
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 22px;margin-bottom:22px;
+}
+.topbar h1{font-size:1.55rem;font-weight:700;display:flex;align-items:center;gap:10px}
+.topbar .date{font-size:.85rem;color:var(--text-soft);text-align:right}
+.topbar .date .week{color:var(--primary);font-weight:500}
+.dark-mode .topbar .date .week{color:#c4b5fd}
+
+/* 模块容器 */
+.module{display:none;animation:fadeUp .4s ease}
+.module.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+/* 网格布局 */
+.grid{display:grid;gap:20px}
+.grid-2{grid-template-columns:repeat(2,1fr)}
+.grid-3{grid-template-columns:repeat(3,1fr)}
+@media(max-width:1100px){.grid-3{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:820px){.grid-2,.grid-3{grid-template-columns:1fr}}
+
+/* 卡片 */
+.card{padding:22px}
+.card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.card-title{font-size:1.1rem;font-weight:600;display:flex;align-items:center;gap:8px}
+.card-title .ic{font-size:1.2rem}
+.card-sub{font-size:.78rem;color:var(--text-mute)}
+
+/* ============ 通用表单元素 ============ */
+input,select,textarea,.ce{
+  font-family:inherit;font-size:.92rem;color:var(--text);
+  background:var(--input-bg);
+  border:1px solid var(--input-border);
+  border-radius:var(--radius-sm);
+  padding:9px 13px;outline:none;width:100%;
+  transition:all .2s ease;
+}
+input:focus,select:focus,textarea:focus,.ce:focus{
+  border-color:var(--primary);
+  box-shadow:0 0 0 3px rgba(139,92,246,.18);
+  background:rgba(255,255,255,.55);
+}
+.dark-mode input,.dark-mode select,.dark-mode textarea,.dark-mode .ce{color:var(--text)}
+.dark-mode input:focus{background:rgba(255,255,255,.12)}
+input::placeholder,textarea::placeholder{color:var(--text-mute)}
+textarea{resize:vertical;min-height:70px}
+select{cursor:pointer;appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238b5cf6' stroke-width='3'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 12px center;padding-right:32px;
+}
+.btn{
+  font-family:inherit;font-size:.88rem;font-weight:500;
+  padding:9px 16px;border:none;border-radius:var(--radius-sm);
+  cursor:pointer;transition:all .2s ease;
+  display:inline-flex;align-items:center;gap:6px;
+}
+.btn-primary{background:linear-gradient(135deg,var(--primary),var(--primary-2));color:#fff;box-shadow:0 4px 14px rgba(139,92,246,.35)}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(139,92,246,.45)}
+.btn-ghost{background:rgba(255,255,255,.3);color:var(--text);border:1px solid var(--glass-border)}
+.dark-mode .btn-ghost{background:rgba(255,255,255,.08)}
+.btn-ghost:hover{background:rgba(255,255,255,.5)}
+.dark-mode .btn-ghost:hover{background:rgba(255,255,255,.14)}
+.btn-danger{background:rgba(248,113,113,.18);color:#dc2626}
+.dark-mode .btn-danger{color:#fca5a5}
+.btn-icon{padding:7px;width:32px;height:32px;justify-content:center}
+.btn-sm{padding:5px 10px;font-size:.8rem}
+input[type=date],input[type=time]{color:var(--text-soft)}
+
+/* checkbox 自定义 */
+.cb{
+  appearance:none;width:20px;height:20px;flex-shrink:0;
+  border:2px solid var(--text-mute);border-radius:6px;
+  cursor:pointer;position:relative;transition:all .2s;
+  background:var(--input-bg);
+}
+.cb:checked{background:linear-gradient(135deg,var(--primary),var(--primary-2));border-color:transparent}
+.cb:checked::after{content:'';position:absolute;left:5px;top:1px;width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+
+/* ============ 待办清单 ============ */
+.todo-input-row{display:flex;gap:8px;margin-bottom:14px}
+.todo-input-row input:nth-child(1){flex:1}
+.todo-filters{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.chip{
+  font-size:.78rem;padding:5px 12px;border-radius:20px;cursor:pointer;
+  background:rgba(255,255,255,.25);border:1px solid var(--glass-border);
+  color:var(--text-soft);transition:all .2s;font-family:inherit;
+}
+.chip:hover{background:rgba(255,255,255,.4)}
+.chip.active{background:var(--primary);color:#fff;border-color:transparent}
+.dark-mode .chip{background:rgba(255,255,255,.08)}
+.dark-mode .chip:hover{background:rgba(255,255,255,.16)}
+.todo-list{display:flex;flex-direction:column;gap:7px;max-height:380px;overflow-y:auto;padding-right:4px}
+.todo-item{
+  display:flex;align-items:center;gap:11px;
+  padding:11px 13px;border-radius:var(--radius-sm);
+  background:rgba(255,255,255,.22);border:1px solid var(--glass-border);
+  animation:slideIn .3s ease;cursor:grab;
+}
+.dark-mode .todo-item{background:rgba(255,255,255,.06)}
+.todo-item.dragging{opacity:.4}
+@keyframes slideIn{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:translateX(0)}}
+.todo-item.done{opacity:.55}
+.todo-item.done .todo-title{text-decoration:line-through;color:var(--text-mute)}
+.todo-title{flex:1;font-size:.92rem;word-break:break-word}
+.todo-pri{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.pri-high{background:var(--danger);box-shadow:0 0 6px var(--danger)}
+.pri-mid{background:var(--warn);box-shadow:0 0 6px var(--warn)}
+.pri-low{background:var(--ok);box-shadow:0 0 6px var(--ok)}
+.todo-due{font-size:.72rem;color:var(--text-mute);background:rgba(255,255,255,.3);padding:2px 7px;border-radius:8px}
+.dark-mode .todo-due{background:rgba(255,255,255,.08)}
+.todo-due.overdue{color:#fff;background:var(--danger)}
+.todo-del{opacity:0;transition:opacity .2s;background:none;border:none;color:var(--text-mute);cursor:pointer;font-size:1.1rem;padding:0 4px}
+.todo-item:hover .todo-del{opacity:1}
+.todo-del:hover{color:var(--danger)}
+
+/* ============ 习惯打卡 ============ */
+.habit-add{display:flex;gap:8px;margin-bottom:16px}
+.habit-add input{flex:1}
+.habit-grid{display:flex;flex-direction:column;gap:10px}
+.habit-row{
+  display:flex;align-items:center;gap:14px;padding:12px 14px;
+  border-radius:var(--radius-sm);background:rgba(255,255,255,.2);border:1px solid var(--glass-border);
+}
+.dark-mode .habit-row{background:rgba(255,255,255,.05)}
+.habit-ic{font-size:1.4rem;width:34px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:rgba(255,255,255,.3)}
+.dark-mode .habit-ic{background:rgba(255,255,255,.08)}
+.habit-name{font-weight:500;flex-shrink:0;width:90px}
+.habit-streak{font-size:.78rem;color:var(--accent-amber);font-weight:500;white-space:nowrap}
+.habit-streak .fire{filter:drop-shadow(0 0 4px rgba(251,191,36,.6))}
+.habit-cells{display:flex;gap:4px;flex:1;justify-content:flex-end;flex-wrap:wrap}
+.habit-cell{
+  width:22px;height:22px;border-radius:6px;cursor:pointer;
+  background:rgba(255,255,255,.2);border:1px solid var(--glass-border);
+  transition:all .2s;display:flex;align-items:center;justify-content:center;
+}
+.dark-mode .habit-cell{background:rgba(255,255,255,.06)}
+.habit-cell:hover{transform:scale(1.15)}
+.habit-cell.done{background:linear-gradient(135deg,var(--ok),#10b981);border-color:transparent;box-shadow:0 2px 8px rgba(52,211,153,.4)}
+.habit-cell.done::after{content:'✓';color:#fff;font-size:.75rem;font-weight:bold}
+.habit-cell.future{opacity:.35;cursor:not-allowed}
+
+/* ============ 日程安排 ============ */
+.sched-week{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-bottom:14px}
+.sched-day{
+  padding:10px 8px;border-radius:var(--radius-sm);min-height:120px;
+  background:rgba(255,255,255,.18);border:1px solid var(--glass-border);
+  display:flex;flex-direction:column;gap:5px;
+}
+.dark-mode .sched-day{background:rgba(255,255,255,.05)}
+.sched-day.today{background:linear-gradient(135deg,rgba(139,92,246,.22),rgba(99,102,241,.12));border-color:var(--primary)}
+.sched-day-label{font-size:.75rem;color:var(--text-mute);text-align:center;font-weight:500}
+.sched-day-num{font-size:1.05rem;font-weight:600;text-align:center;margin-bottom:4px}
+.sched-day.today .sched-day-num{color:var(--primary)}
+.dark-mode .sched-day.today .sched-day-num{color:#c4b5fd}
+.sched-event{font-size:.72rem;padding:4px 6px;border-radius:6px;background:rgba(139,92,246,.25);color:var(--text);border-left:2px solid var(--primary);word-break:break-word;cursor:pointer}
+.sched-event .t{font-weight:600;color:var(--primary)}
+.dark-mode .sched-event .t{color:#c4b5fd}
+
+/* ============ 空状态 ============ */
+.empty{text-align:center;padding:30px 16px;color:var(--text-mute);font-size:.88rem}
+.empty .emoji{font-size:2rem;display:block;margin-bottom:8px;opacity:.6}
+
+/* ============ 爱好：书影歌 ============ */
+.media-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.media-card{
+  padding:14px;border-radius:var(--radius-sm);
+  background:rgba(255,255,255,.2);border:1px solid var(--glass-border);
+  display:flex;flex-direction:column;gap:8px;position:relative;
+  transition:all .2s;animation:slideIn .3s ease;
+}
+.dark-mode .media-card{background:rgba(255,255,255,.06)}
+.media-card:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(31,38,135,.15)}
+.media-cover{width:100%;height:80px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:2rem;color:rgba(255,255,255,.85);font-weight:700}
+.media-card-title{font-weight:600;font-size:.95rem;line-height:1.3}
+.media-card-creator{font-size:.78rem;color:var(--text-mute)}
+.media-stars{font-size:.85rem;letter-spacing:2px}
+.media-status{font-size:.7rem;padding:2px 8px;border-radius:10px;display:inline-block;width:fit-content}
+.st-want{background:rgba(251,191,36,.25);color:#b45309}
+.st-doing{background:rgba(34,211,238,.25);color:#0e7490}
+.st-done{background:rgba(52,211,153,.25);color:#047857}
+.dark-mode .st-want{color:#fcd34d}.dark-mode .st-doing{color:#67e8f9}.dark-mode .st-done{color:#6ee7b7}
+.media-review{font-size:.8rem;color:var(--text-soft);font-style:italic;border-left:2px solid var(--primary);padding-left:8px;margin-top:4px}
+.media-del{position:absolute;top:8px;right:8px;opacity:0;transition:opacity .2s;background:rgba(255,255,255,.4);border:none;width:22px;height:22px;border-radius:50%;cursor:pointer;color:var(--danger);font-size:.8rem}
+.media-card:hover .media-del{opacity:1}
+
+/* 收藏夹 */
+.fav-item{
+  display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--radius-sm);
+  background:rgba(255,255,255,.2);border:1px solid var(--glass-border);margin-bottom:7px;animation:slideIn .3s ease;
+}
+.dark-mode .fav-item{background:rgba(255,255,255,.06)}
+.fav-ic{font-size:1.1rem}
+.fav-info{flex:1;min-width:0}
+.fav-title{font-size:.9rem;font-weight:500;word-break:break-word}
+.fav-title a{color:var(--primary);text-decoration:none}
+.fav-title a:hover{text-decoration:underline}
+.dark-mode .fav-title a{color:#c4b5fd}
+.fav-cat{font-size:.7rem;color:var(--text-mute)}
+
+/* 笔记 */
+.ce:empty::before{content:attr(data-ph);color:var(--text-mute);pointer-events:none}
+.note-item{padding:12px 14px;border-radius:var(--radius-sm);background:rgba(255,255,255,.2);border:1px solid var(--glass-border);margin-bottom:8px;cursor:pointer;animation:slideIn .3s ease}
+.dark-mode .note-item{background:rgba(255,255,255,.06)}
+.note-item:hover{background:rgba(255,255,255,.3)}
+.dark-mode .note-item:hover{background:rgba(255,255,255,.1)}
+.note-item-title{font-weight:500;font-size:.92rem;margin-bottom:4px}
+.note-item-preview{font-size:.8rem;color:var(--text-mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.note-item-date{font-size:.7rem;color:var(--text-mute);margin-top:4px}
+.note-toolbar button{min-width:32px}
+
+/* ============ 树洞模块 ============ */
+.mood-chip{font-size:1.2rem;padding:5px 10px;line-height:1}
+.mood-chip.active{background:linear-gradient(135deg,var(--primary),var(--primary-2));transform:scale(1.15)}
+.diary-item{padding:14px;border-radius:var(--radius-sm);background:rgba(255,255,255,.2);border:1px solid var(--glass-border);margin-bottom:10px;animation:slideIn .3s ease}
+.dark-mode .diary-item{background:rgba(255,255,255,.06)}
+.diary-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.diary-mood{font-size:1.4rem}
+.diary-date{font-size:.78rem;color:var(--text-mute)}
+.diary-score{font-size:.72rem;padding:2px 8px;border-radius:10px;background:rgba(139,92,246,.2);color:var(--primary)}
+.dark-mode .diary-score{color:#c4b5fd}
+.diary-body{font-size:.88rem;color:var(--text-soft);line-height:1.6}
+.diary-body :is(b,strong){color:var(--text)}
+.whisper-item{padding:14px 16px;border-radius:var(--radius-sm);background:linear-gradient(135deg,rgba(139,92,246,.12),rgba(99,102,241,.08));border:1px solid var(--glass-border);margin-bottom:10px;position:relative;animation:whisperIn .5s ease}
+.dark-mode .whisper-item{background:linear-gradient(135deg,rgba(139,92,246,.18),rgba(99,102,241,.1))}
+@keyframes whisperIn{from{opacity:0;transform:translateY(-10px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+.whisper-alias{font-size:.78rem;color:var(--primary);font-weight:500;margin-bottom:6px}
+.dark-mode .whisper-alias{color:#c4b5fd}
+.whisper-content{font-size:.9rem;line-height:1.6;color:var(--text);font-style:italic}
+.whisper-meta{font-size:.7rem;color:var(--text-mute);margin-top:8px;display:flex;justify-content:space-between;align-items:center}
+.whisper-healed{opacity:.5}
+.whisper-healed .whisper-content{text-decoration:line-through}
+.mood-tag{display:inline-block;margin:0 6px;transition:all .2s}
+
+/* ============ 移动端 tabbar ============ */
+.mobile-tabbar{
+  display:none;position:fixed;bottom:14px;left:50%;transform:translateX(-50%);
+  padding:8px;gap:4px;z-index:100;
+}
+.mobile-tabbar .mtb{
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+  padding:8px 16px;border:none;background:transparent;border-radius:var(--radius-sm);
+  color:var(--text-soft);font-size:.68rem;font-family:inherit;cursor:pointer;transition:all .2s;
+}
+.mobile-tabbar .mtb .ic{font-size:1.3rem}
+.mobile-tabbar .mtb.active{color:var(--primary);background:rgba(139,92,246,.18)}
+.dark-mode .mobile-tabbar .mtb.active{color:#c4b5fd}
+
+/* ============ Modal ============ */
+.modal-mask{
+  position:fixed;inset:0;background:rgba(30,25,60,.45);backdrop-filter:blur(6px);
+  z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;
+  animation:fadeIn .2s ease;
+}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal-box{width:100%;max-width:400px;padding:26px;animation:popIn .3s ease}
+@keyframes popIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+.modal-box h3{font-size:1.2rem;margin-bottom:8px}
+.modal-box p{color:var(--text-soft);font-size:.9rem;margin-bottom:18px}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end}
+
+/* Toast */
+.toast{
+  position:fixed;top:24px;left:50%;transform:translateX(-50%);
+  padding:12px 22px;z-index:300;font-size:.9rem;
+  animation:toastIn .3s ease;
+}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,-16px)}to{opacity:1;transform:translate(-50%,0)}}
+
+/* 滚动条 */
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:rgba(139,92,246,.3);border-radius:8px}
+::-webkit-scrollbar-thumb:hover{background:rgba(139,92,246,.5)}
+
+/* ============ 响应式 ============ */
+@media(max-width:768px){
+  .sidebar{display:none}
+  .mobile-tabbar{display:flex}
+  .main{padding:16px 14px 100px}
+  .topbar{padding:12px 16px;margin-bottom:16px}
+  .topbar h1{font-size:1.3rem}
+  .sched-week{grid-template-columns:repeat(7,minmax(60px,1fr));overflow-x:auto}
+  .habit-name{width:70px;font-size:.85rem}
+  .habit-cells{justify-content:flex-start}
+}
+
+/* PWA 安装提示条 */
+.install-banner{
+  position:fixed;bottom:max(80px,calc(14px + env(safe-area-inset-bottom)));left:14px;right:14px;
+  padding:12px 14px;display:flex;align-items:center;gap:10px;z-index:150;
+  animation:fadeUp .4s ease;
+}
+
+/* PWA 安全区域适配（iPhone 刘海 / 底部 Home Indicator） */
+@supports (padding: max(0px)){
+  .main{padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right));padding-top:max(16px,env(safe-area-inset-top));}
+  .mobile-tabbar{bottom:max(14px,env(safe-area-inset-bottom));}
+  .sidebar{padding-top:max(24px,env(safe-area-inset-top));padding-bottom:max(16px,env(safe-area-inset-bottom));}
+  .toast{top:max(24px,env(safe-area-inset-top));}
+}
+/* PWA 全屏模式：禁止选中文本（除输入区域）和长按菜单 */
+@media (display-mode: standalone){
+  body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;}
+  input,textarea,.ce,.note-item,.diary-body,.whisper-content{-webkit-user-select:text;user-select:text;}
+}
+</style>
+</head>
+<body>
+<!-- 背景光斑 -->
+<div class="blob blob-1"></div>
+<div class="blob blob-2"></div>
+<div class="blob blob-3"></div>
+<div class="blob blob-4"></div>
+
+<div class="app">
+  <!-- 侧边栏 -->
+  <aside class="sidebar glass">
+    <div class="logo"><span class="moon">🌙</span> 我的工作台</div>
+    <div class="nav-section">我的空间</div>
+    <button class="nav-btn active" data-tab="life"><span class="ic">🌱</span>生活</button>
+    <button class="nav-btn" data-tab="fitness"><span class="ic">💪</span>健身</button>
+    <button class="nav-btn" data-tab="hobby"><span class="ic">🎨</span>爱好</button>
+    <button class="nav-btn" data-tab="treehole"><span class="ic">🌳</span>树洞</button>
+    <div class="sidebar-spacer"></div>
+    <div class="sidebar-footer">
+      <button class="nav-btn" id="btn-export"><span class="ic">📥</span>导出备份</button>
+      <button class="nav-btn" id="btn-import"><span class="ic">📤</span>导入备份</button>
+      <button class="nav-btn" id="btn-clear"><span class="ic">🗑️</span>清空数据</button>
+      <input type="file" id="file-import" accept=".json" hidden>
+    </div>
+  </aside>
+
+  <!-- 主内容 -->
+  <main class="main">
+    <header class="topbar glass">
+      <h1 id="module-title">🌱 生活</h1>
+      <div class="date" id="today-date"></div>
+    </header>
+
+    <!-- ===== 生活模块 ===== -->
+    <section data-module="life" class="module active">
+      <div class="grid grid-2">
+        <!-- 待办清单 -->
+        <div class="card glass">
+          <div class="card-head">
+            <div class="card-title"><span class="ic">📋</span>待办清单</div>
+            <span class="card-sub" id="todo-count"></span>
+          </div>
+          <div class="todo-input-row">
+            <input type="text" id="todo-input" placeholder="添加一个待办..." maxlength="80">
+            <select id="todo-pri" style="width:auto">
+              <option value="low">低</option>
+              <option value="mid" selected>中</option>
+              <option value="high">高</option>
+            </select>
+            <input type="date" id="todo-due" style="width:auto">
+            <button class="btn btn-primary btn-sm" id="todo-add">添加</button>
+          </div>
+          <div class="todo-filters">
+            <button class="chip active" data-filter="all">全部</button>
+            <button class="chip" data-filter="today">今日</button>
+            <button class="chip" data-filter="undone">未完成</button>
+            <button class="chip" data-filter="done">已完成</button>
+          </div>
+          <div class="todo-list" id="todo-list"></div>
+        </div>
+
+        <!-- 习惯打卡 -->
+        <div class="card glass">
+          <div class="card-head">
+            <div class="card-title"><span class="ic">🔥</span>习惯打卡</div>
+            <button class="btn btn-ghost btn-sm" id="habit-toggle-add">+ 新习惯</button>
+          </div>
+          <div class="habit-add" id="habit-add-row" style="display:none">
+            <input type="text" id="habit-name-input" placeholder="习惯名称" maxlength="12">
+            <input type="text" id="habit-icon-input" placeholder="💧" maxlength="4" style="width:60px;text-align:center">
+            <button class="btn btn-primary btn-sm" id="habit-add-btn">添加</button>
+          </div>
+          <div class="habit-grid" id="habit-grid"></div>
+        </div>
+      </div>
+
+      <!-- 日程安排 -->
+      <div class="card glass" style="margin-top:20px">
+        <div class="card-head">
+          <div class="card-title"><span class="ic">📅</span>本周日程</div>
+          <button class="btn btn-ghost btn-sm" id="sched-add-toggle">+ 新事件</button>
+        </div>
+        <div id="sched-add-row" style="display:none;margin-bottom:14px">
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <input type="text" id="sched-title" placeholder="事件标题" style="flex:1;min-width:140px">
+            <input type="date" id="sched-date" style="width:auto">
+            <input type="time" id="sched-time" style="width:auto">
+            <button class="btn btn-primary btn-sm" id="sched-add-btn">添加</button>
+          </div>
+        </div>
+        <div class="sched-week" id="sched-week"></div>
+      </div>
+    </section>
+
+    <!-- ===== 健身模块 ===== -->
+    <section data-module="fitness" class="module">
+      <div class="grid grid-2">
+        <!-- 训练计划 -->
+        <div class="card glass">
+          <div class="card-head">
+            <div class="card-title"><span class="ic">🏋️</span>训练计划</div>
+            <button class="btn btn-ghost btn-sm" id="fit-plan-toggle">+ 新计划</button>
+          </div>
+          <div id="fit-plan-add" style="display:none;margin-bottom:14px">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+              <input type="text" id="fit-plan-name" placeholder="计划名称（如：推日）" style="flex:1;min-width:120px">
+              <button class="btn btn-primary btn-sm" id="fit-plan-create">创建</button>
+            </div>
+            <div style="font-size:.78rem;color:var(--text-mute);margin-bottom:6px">快速模板：</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button class="chip" data-tpl="push">推日</button>
+              <button class="chip" data-tpl="pull">拉日</button>
+              <button class="chip" data-tpl="leg">腿日</button>
+              <button class="chip" data-tpl="full">全身</button>
+            </div>
+          </div>
+          <div id="fit-plan-list"></div>
+        </div>
+
+        <!-- 身体记录 -->
+        <div class="card glass">
+          <div class="card-head">
+            <div class="card-title"><span class="ic">⚖️</span>身体记录</div>
+            <span class="card-sub" id="fit-weight-cur"></span>
+          </div>
+          <div style="display:flex;gap:8px;margin-bottom:14px">
+            <input type="date" id="fit-w-date" style="width:auto">
+            <input type="number" id="fit-w-val" placeholder="体重 kg" step="0.1" style="width:110px">
+            <button class="btn btn-primary btn-sm" id="fit-w-add">记录</button>
+          </div>
+          <canvas id="fit-weight-chart" height="160"></canvas>
+        </div>
+      </div>
+
+      <!-- 运动记录 -->
+      <div class="card glass" style="margin-top:20px">
+        <div class="card-head">
+          <div class="card-title"><span class="ic">🏃</span>运动记录</div>
+          <button class="btn btn-ghost btn-sm" id="fit-log-toggle">+ 新记录</button>
+        </div>
+        <div id="fit-log-add" style="display:none;margin-bottom:14px">
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <input type="date" id="fit-log-date" style="width:auto">
+            <select id="fit-log-type" style="width:auto">
+              <option value="strength">💪 力量</option>
+              <option value="cardio">🏃 有氧</option>
+              <option value="stretch">🧘 拉伸</option>
+            </select>
+            <input type="number" id="fit-log-dur" placeholder="时长(分钟)" style="width:130px">
+            <input type="number" id="fit-log-cal" placeholder="消耗(kcal,可选)" style="width:150px">
+            <button class="btn btn-primary btn-sm" id="fit-log-add-btn">添加</button>
+          </div>
+        </div>
+        <div id="fit-log-list" style="margin-bottom:16px"></div>
+        <div class="card-title" style="font-size:.95rem;margin-bottom:10px"><span class="ic">📊</span>本周训练时长</div>
+        <canvas id="fit-week-chart" height="120"></canvas>
+      </div>
+    </section>
+
+    <!-- ===== 爱好模块 ===== -->
+    <section data-module="hobby" class="module">
+      <!-- 书影歌 -->
+      <div class="card glass" style="margin-bottom:20px">
+        <div class="card-head">
+          <div class="card-title"><span class="ic">📚</span>书影音</div>
+          <button class="btn btn-ghost btn-sm" id="media-toggle">+ 添加</button>
+        </div>
+        <div id="media-add" style="display:none;margin-bottom:14px">
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <select id="media-type" style="width:auto">
+              <option value="book">📖 书籍</option>
+              <option value="movie">🎬 电影</option>
+              <option value="music">🎵 音乐</option>
+            </select>
+            <input type="text" id="media-title" placeholder="标题" style="flex:1;min-width:120px">
+            <input type="text" id="media-creator" placeholder="作者/导演/歌手" style="flex:1;min-width:120px">
+            <select id="media-status" style="width:auto">
+              <option value="want">想看</option>
+              <option value="doing">在看</option>
+              <option value="done">看完</option>
+            </select>
+            <button class="btn btn-primary btn-sm" id="media-add-btn">添加</button>
+          </div>
+        </div>
+        <div class="todo-filters" id="media-tabs">
+          <button class="chip active" data-type="all">全部</button>
+          <button class="chip" data-type="book">📖 书</button>
+          <button class="chip" data-type="movie">🎬 影</button>
+          <button class="chip" data-type="music">🎵 歌</button>
+        </div>
+        <div id="media-list" class="media-grid"></div>
+      </div>
+
+      <div class="grid grid-2">
+        <!-- 收藏夹 -->
+        <div class="card glass">
+          <div class="card-head">
+            <div class="card-title"><span class="ic">⭐</span>收藏夹</div>
+            <button class="btn btn-ghost btn-sm" id="fav-toggle">+ 收藏</button>
+          </div>
+          <div id="fav-add" style="display:none;margin-bottom:14px">
+            <input type="text" id="fav-title" placeholder="标题" style="margin-bottom:8px">
+            <input type="text" id="fav-url" placeholder="链接（可选）" style="margin-bottom:8px">
+            <input type="text" id="fav-cat" placeholder="分类（如：工具/灵感/待读）" style="margin-bottom:8px">
+            <button class="btn btn-primary btn-sm" id="fav-add-btn" style="width:100%">添加收藏</button>
+          </div>
+          <div id="fav-list"></div>
+        </div>
+
+        <!-- 灵感笔记 -->
+        <div class="card glass">
+          <div class="card-head">
+            <div class="card-title"><span class="ic">💡</span>灵感笔记</div>
+            <button class="btn btn-ghost btn-sm" id="note-toggle">+ 新笔记</button>
+          </div>
+          <input type="text" id="note-search" placeholder="搜索笔记..." style="margin-bottom:12px;display:none">
+          <div id="note-edit" style="display:none;margin-bottom:14px">
+            <input type="text" id="note-title" placeholder="笔记标题" style="margin-bottom:8px">
+            <div class="note-toolbar" style="display:flex;gap:4px;margin-bottom:6px">
+              <button class="btn btn-ghost btn-sm" data-cmd="bold"><b>B</b></button>
+              <button class="btn btn-ghost btn-sm" data-cmd="italic"><i>I</i></button>
+              <button class="btn btn-ghost btn-sm" data-cmd="insertUnorderedList">• 列表</button>
+              <button class="btn btn-ghost btn-sm" data-cmd="formatBlock" data-val="BLOCKQUOTE">❝ 引用</button>
+            </div>
+            <div class="ce" id="note-body" contenteditable="true" data-ph="写下你的灵感..." style="min-height:100px;margin-bottom:8px"></div>
+            <div style="display:flex;gap:8px">
+              <button class="btn btn-primary btn-sm" id="note-save">保存</button>
+              <button class="btn btn-ghost btn-sm" id="note-cancel">取消</button>
+            </div>
+          </div>
+          <div id="note-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 树洞模块 ===== -->
+    <section data-module="treehole" class="module">
+      <div id="tree-lock" style="display:none">
+        <div class="card glass" style="max-width:400px;margin:60px auto;text-align:center">
+          <div style="font-size:3rem;margin-bottom:12px">🔒</div>
+          <h3 style="margin-bottom:8px">树洞已���锁</h3>
+          <p style="color:var(--text-soft);font-size:.88rem;margin-bottom:18px">输入 PIN 码进入你的私密空间</p>
+          <input type="password" id="tree-pin-input" placeholder="PIN 码" style="text-align:center;max-width:200px;margin:0 auto 14px" maxlength="8">
+          <div><button class="btn btn-primary" id="tree-unlock">解锁</button></div>
+        </div>
+      </div>
+
+      <div id="tree-content">
+      <div class="grid grid-2">
+        <!-- 心情日记 -->
+        <div class="card glass">
+          <div class="card-head">
+            <div class="card-title"><span class="ic">📖</span>心情日记</div>
+            <button class="btn btn-ghost btn-sm" id="diary-toggle">+ 写日记</button>
+          </div>
+          <div id="diary-edit" style="display:none;margin-bottom:14px">
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px" id="mood-picker">
+              <button class="chip mood-chip active" data-mood="😊">😊</button>
+              <button class="chip mood-chip" data-mood="😌">😌</button>
+              <button class="chip mood-chip" data-mood="😢">😢</button>
+              <button class="chip mood-chip" data-mood="😡">😡</button>
+              <button class="chip mood-chip" data-mood="😴">😴</button>
+              <button class="chip mood-chip" data-mood="🥰">🥰</button>
+              <button class="chip mood-chip" data-mood="🤔">🤔</button>
+            </div>
+            <div style="margin-bottom:10px">
+              <label style="font-size:.78rem;color:var(--text-mute)">心情指数：<span id="mood-score-val">7</span>/10</label>
+              <input type="range" id="mood-score" min="1" max="10" value="7" style="width:100%;padding:0;margin-top:6px;accent-color:var(--primary)">
+            </div>
+            <div class="ce" id="diary-body" contenteditable="true" data-ph="今天发生了什么？写下你的心情..." style="min-height:90px;margin-bottom:10px"></div>
+            <div style="display:flex;gap:8px">
+              <button class="btn btn-primary btn-sm" id="diary-save">保存日记</button>
+              <button class="btn btn-ghost btn-sm" id="diary-cancel">取消</button>
+            </div>
+          </div>
+          <div id="diary-list"></div>
+        </div>
+
+        <!-- 情绪追踪 -->
+        <div class="card glass">
+          <div class="card-head">
+            <div class="card-title"><span class="ic">📊</span>情绪追踪</div>
+            <span class="card-sub" id="mood-avg"></span>
+          </div>
+          <canvas id="mood-chart" height="160" style="margin-bottom:14px"></canvas>
+          <div class="card-title" style="font-size:.95rem;margin-bottom:10px"><span class="ic">☁️</span>情绪云</div>
+          <div id="mood-cloud" style="line-height:2.2;text-align:center;min-height:60px"></div>
+        </div>
+      </div>
+
+      <!-- 匿名倾诉墙 -->
+      <div class="card glass" style="margin-top:20px">
+        <div class="card-head">
+          <div class="card-title"><span class="ic">🌳</span>倾诉树洞</div>
+          <span class="card-sub">无人知晓，只有你知道</span>
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:16px">
+          <input type="text" id="whisper-input" placeholder="把心事投进树洞..." maxlength="200" style="flex:1">
+          <button class="btn btn-primary btn-sm" id="whisper-send">投入</button>
+        </div>
+        <div id="whisper-list"></div>
+      </div>
+
+      <div style="text-align:center;margin-top:20px">
+        <button class="btn btn-ghost btn-sm" id="tree-pin-set">🔒 设置/修改 PIN 锁</button>
+        <button class="btn btn-ghost btn-sm" id="tree-pin-remove" style="display:none">🔓 解除 PIN 锁</button>
+      </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- 移动端 tabbar -->
+<nav class="mobile-tabbar glass-strong">
+  <button class="mtb active" data-tab="life"><span class="ic">🌱</span><span>生活</span></button>
+  <button class="mtb" data-tab="fitness"><span class="ic">💪</span><span>健身</span></button>
+  <button class="mtb" data-tab="hobby"><span class="ic">🎨</span><span>爱好</span></button>
+  <button class="mtb" data-tab="treehole"><span class="ic">🌳</span><span>树洞</span></button>
+</nav>
+
+<div id="modal-root"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://unpkg.com/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>window.ChartLib = typeof Chart !== 'undefined' ? Chart : null;</script>
+<script>
+/* ============================================================
+   Store 工具：统一 localStorage 封装
+   ============================================================ */
+const Store = {
+  get(key, def=null){
+    try{ const v = JSON.parse(localStorage.getItem(key)); return v===null ? def : v; }
+    catch{ return def; }
+  },
+  set(key, val){ localStorage.setItem(key, JSON.stringify(val)); },
+  del(key){ localStorage.removeItem(key); },
+  uid(){ return (crypto.randomUUID && crypto.randomUUID()) || Date.now().toString(36)+Math.random().toString(36).slice(2); },
+  exportAll(){
+    const data = {};
+    for(let i=0;i<localStorage.length;i++){
+      const k = localStorage.key(i);
+      if(k && k.startsWith('wb:')){
+        try{ data[k] = JSON.parse(localStorage.getItem(k)); }catch{ data[k] = localStorage.getItem(k); }
+      }
+    }
+    return data;
+  },
+  importAll(data){
+    if(typeof data !== 'object' || data===null) throw new Error('数据格式错误');
+    let count=0;
+    for(const k in data){
+      if(k.startsWith('wb:')){ localStorage.setItem(k, JSON.stringify(data[k])); count++; }
+    }
+    return count;
+  },
+  clearAll(){
+    const keys=[];
+    for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k&&k.startsWith('wb:')) keys.push(k); }
+    keys.forEach(k=>localStorage.removeItem(k));
+  }
+};
+
+/* ============================================================
+   全局工具
+   ============================================================ */
+const $ = (s,root=document)=>root.querySelector(s);
+const $$ = (s,root=document)=>[...root.querySelectorAll(s)];
+const todayStr = ()=>{ const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+const fmtDate = (d)=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const WEEKDAYS=['日','一','二','三','四','五','六'];
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+function toast(msg){
+  const t=document.createElement('div');
+  t.className='toast glass-strong';t.textContent=msg;
+  document.body.appendChild(t);
+  setTimeout(()=>{t.style.transition='opacity .3s';t.style.opacity='0';setTimeout(()=>t.remove(),300);},1800);
+}
+
+function modal({title,desc,content,confirmText='确定',cancelText='取消',onConfirm,hideCancel=false}){
+  const root=$('#modal-root');
+  const mask=document.createElement('div');mask.className='modal-mask';
+  mask.innerHTML=`
+    <div class="modal-box glass-strong">
+      <h3>${title}</h3>
+      ${desc?`<p>${desc}</p>`:''}
+      ${content||''}
+      <div class="modal-actions">
+        ${hideCancel?'':`<button class="btn btn-ghost" data-act="cancel">${cancelText}</button>`}
+        <button class="btn btn-primary" data-act="ok">${confirmText}</button>
+      </div>
+    </div>`;
+  root.appendChild(mask);
+  return new Promise(resolve=>{
+    mask.addEventListener('click',e=>{
+      if(e.target===mask || e.target.dataset.act==='cancel'){ mask.remove(); resolve(false); }
+      else if(e.target.dataset.act==='ok'){
+        if(onConfirm && onConfirm(mask)===false) return; // 返回 false 阻止关闭
+        mask.remove(); resolve(true);
+      }
+    });
+  });
+}
+
+/* ============================================================
+   顶部日期 & 模块切换
+   ============================================================ */
+function renderDate(){
+  const d=new Date();
+  $('#today-date').innerHTML = `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日<br><span class="week">星期${WEEKDAYS[d.getDay()]}</span>`;
+}
+
+const MODULE_TITLES={life:'🌱 生活',fitness:'💪 健身',hobby:'🎨 爱好',treehole:'🌳 树洞'};
+function switchModule(name){
+  $$('.module').forEach(m=>m.classList.toggle('active', m.dataset.module===name));
+  $$('.nav-btn[data-tab]').forEach(b=>b.classList.toggle('active', b.dataset.tab===name));
+  $$('.mobile-tabbar .mtb').forEach(b=>b.classList.toggle('active', b.dataset.tab===name));
+  $('#module-title').textContent = MODULE_TITLES[name]||'';
+  Store.set('wb:lastModule', name);
+  // 触发模块激活钩子
+  if(window.Life && name==='life') Life.onShow?.();
+  if(window.Fitness && name==='fitness') Fitness.onShow?.();
+  if(window.Hobby && name==='hobby') Hobby.onShow?.();
+  if(window.Treehole && name==='treehole') Treehole.onShow?.();
+}
+
+/* ============================================================
+   生活模块
+   ============================================================ */
+const Life=(()=>{
+  let todoFilter='all';
+  let todos=[], habits=[], habitLogs={};
+
+  function load(){
+    todos=Store.get('wb:life:todos',[]);
+    habits=Store.get('wb:life:habits',[]);
+    habitLogs=Store.get('wb:life:habitLogs',{});
+  }
+  function saveTodos(){Store.set('wb:life:todos',todos);}
+  function saveHabits(){Store.set('wb:life:habits',habits);Store.set('wb:life:habitLogs',habitLogs);}
+
+  /* ---- 待办 ---- */
+  function renderTodos(){
+    const list=$('#todo-list');
+    const today=todayStr();
+    let filtered=todos.slice().sort((a,b)=>(a.order||0)-(b.order||0));
+    if(todoFilter==='undone') filtered=filtered.filter(t=>!t.done);
+    else if(todoFilter==='done') filtered=filtered.filter(t=>t.done);
+    else if(todoFilter==='today') filtered=filtered.filter(t=>t.dueDate===today);
+    const undoneCount=todos.filter(t=>!t.done).length;
+    $('#todo-count').textContent = todos.length?`${undoneCount} 项待完成`:'';
+    if(!filtered.length){
+      list.innerHTML=`<div class="empty"><span class="emoji">🌙</span>${todos.length?'当前筛选无结果':'还没有待办，添加一个吧'}</div>`;
+      return;
+    }
+    list.innerHTML=filtered.map(t=>`
+      <div class="todo-item ${t.done?'done':''}" draggable="true" data-id="${t.id}">
+        <input type="checkbox" class="cb" ${t.done?'checked':''} data-id="${t.id}">
+        <span class="todo-pri pri-${t.priority||'mid'}"></span>
+        <span class="todo-title">${escapeHtml(t.title)}</span>
+        ${t.dueDate?`<span class="todo-due ${(!t.done && t.dueDate<today)?'overdue':''}">${t.dueDate.slice(5)}</span>`:''}
+        <button class="todo-del" data-id="${t.id}" title="删除">✕</button>
+      </div>`).join('');
+    // 事件
+    $$('.cb',list).forEach(cb=>cb.addEventListener('change',e=>{
+      const id=e.target.dataset.id; const t=todos.find(x=>x.id===id); if(t){t.done=e.target.checked;saveTodos();renderTodos();}
+    }));
+    $$('.todo-del',list).forEach(b=>b.addEventListener('click',e=>{
+      e.stopPropagation();const id=e.target.dataset.id;
+      todos=todos.filter(x=>x.id!==id);saveTodos();renderTodos();
+    }));
+    bindDrag(list);
+  }
+  function bindDrag(list){
+    let dragId=null;
+    $$('.todo-item',list).forEach(item=>{
+      item.addEventListener('dragstart',e=>{dragId=item.dataset.id;item.classList.add('dragging');});
+      item.addEventListener('dragend',()=>item.classList.remove('dragging'));
+      item.addEventListener('dragover',e=>e.preventDefault());
+      item.addEventListener('drop',e=>{
+        e.preventDefault();const targetId=item.dataset.id;if(dragId===targetId)return;
+        const a=todos.find(x=>x.id===dragId),b=todos.find(x=>x.id===targetId);
+        if(a&&b){const ao=a.order||0,bo=b.order||0;a.order=bo;b.order=ao-0.001;
+          todos.forEach((t,i)=>t.order=i);saveTodos();renderTodos();}
+      });
+    });
+  }
+  function addTodo(){
+    const input=$('#todo-input');const title=input.value.trim();if(!title)return;
+    const pri=$('#todo-pri').value;const due=$('#todo-due').value||null;
+    todos.push({id:Store.uid(),title,priority:pri,dueDate:due,done:false,createdAt:Date.now(),order:todos.length});
+    saveTodos();input.value='';$('#todo-due').value='';renderTodos();
+  }
+
+  /* ---- 习惯 ---- */
+  function renderHabits(){
+    const grid=$('#habit-grid');
+    if(!habits.length){
+      grid.innerHTML=`<div class="empty"><span class="emoji">🔥</span>点击右上角创建你的第一个习惯</div>`;return;
+    }
+    const today=todayStr();
+    // 显示最近 14 天
+    const days=[];for(let i=13;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push(fmtDate(d));}
+    grid.innerHTML=habits.map(h=>{
+      const logs=habitLogs[h.id]||[];
+      const streak=calcStreak(logs);
+      return `<div class="habit-row">
+        <div class="habit-ic">${h.icon||'⭐'}</div>
+        <div class="habit-name">${escapeHtml(h.name)}</div>
+        <div class="habit-streak">${streak?`<span class="fire">🔥</span> ${streak}天`:''}</div>
+        <div class="habit-cells">
+          ${days.map(d=>{
+            const isDone=logs.includes(d);const isFuture=d>today;
+            return `<div class="habit-cell ${isDone?'done':''} ${isFuture?'future':''}" data-hid="${h.id}" data-date="${d}" title="${d}"></div>`;
+          }).join('')}
+        </div>
+        <button class="todo-del" data-hid="${h.id}" title="删除习惯">✕</button>
+      </div>`;
+    }).join('');
+    $$('.habit-cell:not(.future)',grid).forEach(c=>c.addEventListener('click',()=>{
+      const hid=c.dataset.hid,date=c.dataset.date;
+      const logs=habitLogs[hid]=habitLogs[hid]||[];
+      const i=logs.indexOf(date);
+      if(i>=0)logs.splice(i,1);else logs.push(date);
+      saveHabits();renderHabits();
+    }));
+    $$('.todo-del',grid).forEach(b=>b.addEventListener('click',e=>{
+      e.stopPropagation();const hid=e.target.dataset.hid;
+      if(confirm('删除该习惯及其打卡记录？')){
+        habits=habits.filter(x=>x.id!==hid);delete habitLogs[hid];saveHabits();renderHabits();
+      }
+    }));
+  }
+  function calcStreak(logs){
+    if(!logs.length)return 0;
+    const set=new Set(logs);let streak=0;
+    const d=new Date();
+    // 若今天未打卡，从昨天开始算
+    if(!set.has(fmtDate(d)))d.setDate(d.getDate()-1);
+    while(set.has(fmtDate(d))){streak++;d.setDate(d.getDate()-1);}
+    return streak;
+  }
+  function addHabit(){
+    const name=$('#habit-name-input').value.trim();if(!name)return;
+    const icon=$('#habit-icon-input').value.trim()||'⭐';
+    habits.push({id:Store.uid(),name,icon,createdAt:Date.now()});
+    saveHabits();$('#habit-name-input').value='';$('#habit-icon-input').value='';$('#habit-add-row').style.display='none';renderHabits();
+  }
+
+  /* ---- 日程 ---- */
+  function renderSchedule(){
+    const wrap=$('#sched-week');
+    const today=todayStr();
+    // 本周（周日起）
+    const now=new Date();const day=now.getDay();
+    const start=new Date(now);start.setDate(now.getDate()-day);
+    const days=[];for(let i=0;i<7;i++){const d=new Date(start);d.setDate(start.getDate()+i);days.push(d);}
+    const sched=Store.get('wb:life:schedule',[]);
+    wrap.innerHTML=days.map(d=>{
+      const ds=fmtDate(d);const evs=sched.filter(e=>e.date===ds).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
+      const isToday=ds===today;
+      return `<div class="sched-day ${isToday?'today':''}">
+        <div class="sched-day-label">周${WEEKDAYS[d.getDay()]}</div>
+        <div class="sched-day-num">${d.getDate()}</div>
+        ${evs.map(e=>`<div class="sched-event" data-id="${e.id}">${e.time?`<span class="t">${e.time}</span> `:''}${escapeHtml(e.title)}</div>`).join('')}
+      </div>`;
+    }).join('');
+    $$('.sched-event',wrap).forEach(ev=>ev.addEventListener('click',()=>{
+      const id=ev.dataset.id;const sched2=Store.get('wb:life:schedule',[]);const e=sched2.find(x=>x.id===id);
+      if(!e)return;
+      modal({title:'事件详情',desc:`${e.date}${e.time?' '+e.time:''}`,content:`<p style="font-size:.95rem;margin-bottom:14px">${escapeHtml(e.title)}</p>`,confirmText:'删除',cancelText:'关闭',onConfirm:()=>{
+        let s=Store.get('wb:life:schedule',[]);s=s.filter(x=>x.id!==id);Store.set('wb:life:schedule',s);renderSchedule();toast('已删除');
+      }});
+    }));
+  }
+  function addSched(){
+    const title=$('#sched-title').value.trim();if(!title)return;
+    const date=$('#sched-date').value||todayStr();const time=$('#sched-time').value||null;
+    const sched=Store.get('wb:life:schedule',[]);
+    sched.push({id:Store.uid(),title,date,time,note:''});
+    Store.set('wb:life:schedule',sched);
+    $('#sched-title').value='';$('#sched-time').value='';$('#sched-add-row').style.display='none';renderSchedule();
+  }
+
+  function escapeHtmlLocal(s){return escapeHtml(s);}
+
+  function init(){
+    load();
+    // 待办
+    $('#todo-add').addEventListener('click',addTodo);
+    $('#todo-input').addEventListener('keydown',e=>{if(e.key==='Enter')addTodo();});
+    $$('.todo-filters .chip').forEach(c=>c.addEventListener('click',()=>{
+      $$('.todo-filters .chip').forEach(x=>x.classList.remove('active'));c.classList.add('active');
+      todoFilter=c.dataset.filter;renderTodos();
+    }));
+    // 习惯
+    $('#habit-toggle-add').addEventListener('click',()=>{const r=$('#habit-add-row');r.style.display=r.style.display==='none'?'flex':'none';if(r.style.display!=='none')$('#habit-name-input').focus();});
+    $('#habit-add-btn').addEventListener('click',addHabit);
+    $('#habit-name-input').addEventListener('keydown',e=>{if(e.key==='Enter')addHabit();});
+    // 日程
+    $('#sched-add-toggle').addEventListener('click',()=>{const r=$('#sched-add-row');r.style.display=r.style.display==='none'?'block':'none';if(r.style.display!=='none'){$('#sched-date').value=todayStr();$('#sched-title').focus();}});
+    $('#sched-add-btn').addEventListener('click',addSched);
+    $('#sched-title').addEventListener('keydown',e=>{if(e.key==='Enter')addSched();});
+    renderTodos();renderHabits();renderSchedule();
+  }
+  return {init,renderTodos,renderHabits,renderSchedule,onShow(){renderTodos();renderSchedule();}};
+})();
+
+/* ============================================================
+   健身模块
+   ============================================================ */
+const Fitness=(()=>{
+  const TPL={
+    push:{name:'推日',exercises:[{name:'卧推',sets:4,reps:8,weight:60},{name:'哑铃肩推',sets:3,reps:10,weight:20},{name:'侧平举',sets:3,reps:15,weight:8},{name:'绳索下压',sets:3,reps:12,weight:25}]},
+    pull:{name:'拉日',exercises:[{name:'引体向上',sets:4,reps:8,weight:0},{name:'杠铃划船',sets:4,reps:8,weight:50},{name:'高位下拉',sets:3,reps:10,weight:45},{name:'二头弯举',sets:3,reps:12,weight:15}]},
+    leg:{name:'腿日',exercises:[{name:'深蹲',sets:4,reps:6,weight:80},{name:'腿举',sets:3,reps:10,weight:120},{name:'腿弯举',sets:3,reps:12,weight:35},{name:'提踵',sets:4,reps:15,weight:40}]},
+    full:{name:'全身',exercises:[{name:'深蹲',sets:3,reps:8,weight:60},{name:'卧推',sets:3,reps:8,weight:50},{name:'划船',sets:3,reps:10,weight:40},{name:'平板支撑',sets:3,reps:60,weight:0}]}
+  };
+  let weightChart=null,weekChart=null;
+
+  function renderPlans(){
+    const plans=Store.get('wb:fitness:plans',[]);
+    const wrap=$('#fit-plan-list');
+    if(!plans.length){wrap.innerHTML=`<div class="empty"><span class="emoji">🏋️</span>创建你的第一个训练计划</div>`;return;}
+    wrap.innerHTML=plans.map(p=>`
+      <div class="plan-card" style="padding:12px 14px;border-radius:var(--radius-sm);background:rgba(255,255,255,.18);border:1px solid var(--glass-border);margin-bottom:8px">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+          <strong style="font-size:.95rem">${escapeHtml(p.name)}</strong>
+          <div style="display:flex;gap:6px">
+            <button class="btn btn-ghost btn-sm" data-act="start" data-id="${p.id}">开始训练</button>
+            <button class="todo-del" data-act="del" data-id="${p.id}">✕</button>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:4px">
+          ${p.exercises.map(ex=>`<div style="font-size:.82rem;color:var(--text-soft);display:flex;justify-content:space-between"><span>${escapeHtml(ex.name)}</span><span>${ex.sets}×${ex.reps} ${ex.weight?ex.weight+'kg':''}</span></div>`).join('')}
+        </div>
+      </div>`).join('');
+    $$('[data-act=del]',wrap).forEach(b=>b.addEventListener('click',()=>{
+      let plans=Store.get('wb:fitness:plans',[]);plans=plans.filter(x=>x.id!==b.dataset.id);Store.set('wb:fitness:plans',plans);renderPlans();
+    }));
+    $$('[data-act=start]',wrap).forEach(b=>b.addEventListener('click',()=>{
+      const plans=Store.get('wb:fitness:plans',[]);const p=plans.find(x=>x.id===b.dataset.id);if(!p)return;
+      const logs=Store.get('wb:fitness:workoutLogs',[]);
+      logs.push({id:Store.uid(),date:todayStr(),type:'strength',duration:45,calories:null,planId:p.id,notes:`完成计划：${p.name}`});
+      Store.set('wb:fitness:workoutLogs',logs);
+      toast(`已记录「${p.name}」训练 🎉`);renderLogs();renderWeekChart();
+    }));
+  }
+  function createPlan(name,exercises){
+    const plans=Store.get('wb:fitness:plans',[]);
+    plans.push({id:Store.uid(),name,exercises:exercises||[],createdAt:Date.now()});
+    Store.set('wb:fitness:plans',plans);renderPlans();
+  }
+
+  function renderWeightChart(){
+    const recs=Store.get('wb:fitness:bodyRecords',[]).sort((a,b)=>a.date.localeCompare(b.date));
+    const cur=recs.length?recs[recs.length-1].weight:null;
+    $('#fit-weight-cur').textContent=cur?`当前 ${cur} kg`:'';
+    const ctx=$('#fit-weight-chart').getContext('2d');
+    const isDark=document.body.classList.contains('dark-mode');
+    const gridColor=isDark?'rgba(255,255,255,.08)':'rgba(255,255,255,.25)';
+    const textColor=isDark?'#b8b0d0':'#6b6485';
+    if(weightChart)weightChart.destroy();
+    if(!recs.length){
+      ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height);
+      ctx.fillStyle=textColor;ctx.font='13px "Noto Sans SC"';ctx.textAlign='center';
+      ctx.fillText('暂无体重记录',ctx.canvas.width/2,80);return;
+    }
+    if(!window.ChartLib){
+      ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height);
+      ctx.fillStyle=textColor;ctx.font='12px "Noto Sans SC"';ctx.textAlign='left';
+      recs.forEach((r,i)=>ctx.fillText(`${r.date.slice(5)}: ${r.weight}kg`,10,20+i*18));
+      return;
+    }
+    weightChart=new window.ChartLib(ctx,{type:'line',data:{
+      labels:recs.map(r=>r.date.slice(5)),
+      datasets:[{data:recs.map(r=>r.weight),borderColor:'#8b5cf6',backgroundColor:'rgba(139,92,246,.15)',fill:true,tension:.35,pointRadius:4,pointBackgroundColor:'#8b5cf6',pointBorderColor:'#fff',pointBorderWidth:1.5}]
+    },options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:gridColor},ticks:{color:textColor,font:{size:10}}},y:{grid:{color:gridColor},ticks:{color:textColor,font:{size:10}}}}}});
+  }
+
+  function renderLogs(){
+    const logs=Store.get('wb:fitness:workoutLogs',[]).sort((a,b)=>b.date.localeCompare(a.date));
+    const wrap=$('#fit-log-list');
+    if(!logs.length){wrap.innerHTML=`<div class="empty"><span class="emoji">🏃</span>记录你的每一次训练</div>`;return;}
+    const typeMap={strength:'💪 力量',cardio:'🏃 有氧',stretch:'🧘 拉伸'};
+    wrap.innerHTML=logs.slice(0,20).map(l=>`
+      <div class="todo-item" style="cursor:default">
+        <span style="font-size:1rem">${typeMap[l.type]?.split(' ')[0]||'🏋️'}</span>
+        <div style="flex:1">
+          <div style="font-size:.9rem">${l.notes?escapeHtml(l.notes):typeMap[l.type]||'训练'}</div>
+          <div style="font-size:.74rem;color:var(--text-mute)">${l.date} · ${l.duration}分钟${l.calories?` · ${l.calories}kcal`:''}</div>
+        </div>
+        <button class="todo-del" data-id="${l.id}">✕</button>
+      </div>`).join('');
+    $$('.todo-del',wrap).forEach(b=>b.addEventListener('click',()=>{
+      let logs=Store.get('wb:fitness:workoutLogs',[]);logs=logs.filter(x=>x.id!==b.dataset.id);Store.set('wb:fitness:workoutLogs',logs);renderLogs();renderWeekChart();
+    }));
+  }
+
+  function renderWeekChart(){
+    const logs=Store.get('wb:fitness:workoutLogs',[]);
+    // 本周 7 天
+    const now=new Date();const day=now.getDay();const start=new Date(now);start.setDate(now.getDate()-day);
+    const days=[];for(let i=0;i<7;i++){const d=new Date(start);d.setDate(start.getDate()+i);days.push(fmtDate(d));}
+    const data=days.map(ds=>logs.filter(l=>l.date===ds).reduce((s,l)=>s+(l.duration||0),0));
+    const ctx=$('#fit-week-chart').getContext('2d');
+    const isDark=document.body.classList.contains('dark-mode');
+    const gridColor=isDark?'rgba(255,255,255,.08)':'rgba(255,255,255,.25)';
+    const textColor=isDark?'#b8b0d0':'#6b6485';
+    if(weekChart)weekChart.destroy();
+    if(!window.ChartLib){
+      ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height);
+      ctx.fillStyle=textColor;ctx.font='12px "Noto Sans SC"';ctx.textAlign='center';
+      const max=Math.max(...data,1);
+      days.forEach((ds,i)=>{
+        const x=20+i*(ctx.canvas.width-40)/7;
+        const h=data[i]/max*80;
+        ctx.fillStyle='rgba(139,92,246,.6)';
+        ctx.fillRect(x,90-h,30,h);
+        ctx.fillStyle=textColor;
+        ctx.fillText(data[i]+'分',x+15,100);
+      });
+      return;
+    }
+    weekChart=new window.ChartLib(ctx,{type:'bar',data:{
+      labels:days.map((ds,i)=>'周'+WEEKDAYS[(i)%7]),
+      datasets:[{data,borderRadius:8,backgroundColor:'rgba(139,92,246,.6)',borderColor:'rgba(139,92,246,.8)',borderWidth:1}]
+    },options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.parsed.y+' 分钟'}}},scales:{x:{grid:{display:false},ticks:{color:textColor,font:{size:10}}},y:{grid:{color:gridColor},ticks:{color:textColor,font:{size:10}},beginAtZero:true}}}});
+  }
+
+  function init(){
+    $('#fit-plan-toggle').addEventListener('click',()=>{const r=$('#fit-plan-add');r.style.display=r.style.display==='none'?'block':'none';});
+    $('#fit-plan-create').addEventListener('click',()=>{
+      const name=$('#fit-plan-name').value.trim();if(!name)return;
+      createPlan(name,[]);$('#fit-plan-name').value='';$('#fit-plan-add').style.display='none';
+    });
+    $$('#fit-plan-add .chip').forEach(c=>c.addEventListener('click',()=>{
+      const t=TPL[c.dataset.tpl];createPlan(t.name,t.exercises);$('#fit-plan-add').style.display='none';toast(`已添加「${t.name}」模板`);
+    }));
+    $('#fit-w-date').value=todayStr();
+    $('#fit-w-add').addEventListener('click',()=>{
+      const date=$('#fit-w-date').value||todayStr();const val=parseFloat($('#fit-w-val').value);
+      if(!val||val<=0){toast('请输入有效体重');return;}
+      let recs=Store.get('wb:fitness:bodyRecords',[]);
+      const idx=recs.findIndex(r=>r.date===date);
+      if(idx>=0)recs[idx].weight=val;else recs.push({date,weight:val});
+      recs.sort((a,b)=>a.date.localeCompare(b.date));
+      Store.set('wb:fitness:bodyRecords',recs);$('#fit-w-val').value='';renderWeightChart();toast('已记录体重');
+    });
+    $('#fit-log-toggle').addEventListener('click',()=>{const r=$('#fit-log-add');r.style.display=r.style.display==='none'?'block':'none';if(r.style.display!=='none'){$('#fit-log-date').value=todayStr();$('#fit-log-date').focus();}});
+    $('#fit-log-add-btn').addEventListener('click',()=>{
+      const date=$('#fit-log-date').value||todayStr();const type=$('#fit-log-type').value;
+      const dur=parseInt($('#fit-log-dur').value);const cal=$('#fit-log-cal').value?parseInt($('#fit-log-cal').value):null;
+      if(!dur||dur<=0){toast('请输入时长');return;}
+      const logs=Store.get('wb:fitness:workoutLogs',[]);
+      logs.push({id:Store.uid(),date,type,duration:dur,calories:cal,planId:null,notes:''});
+      Store.set('wb:fitness:workoutLogs',logs);
+      $('#fit-log-dur').value='';$('#fit-log-cal').value='';$('#fit-log-add').style.display='none';renderLogs();renderWeekChart();toast('训练已记录 💪');
+    });
+    renderPlans();renderLogs();
+  }
+  function onShow(){renderWeightChart();renderWeekChart();renderPlans();}
+  return {init,onShow};
+})();
+
+/* ============================================================
+   爱好模块
+   ============================================================ */
+const Hobby=(()=>{
+  let mediaFilter='all';
+  const TYPE_IC={book:'📖',movie:'🎬',music:'🎵'};
+  const COLORS=['#8b5cf6','#ec4899','#06b6d4','#f59e0b','#10b981','#6366f1','#f43f5e','#14b8a6'];
+
+  function renderMedia(){
+    const media=Store.get('wb:hobby:media',[]).sort((a,b)=>b.addedAt-a.addedAt);
+    const wrap=$('#media-list');
+    const filtered=mediaFilter==='all'?media:media.filter(m=>m.type===mediaFilter);
+    if(!filtered.length){wrap.innerHTML=`<div class="empty"><span class="emoji">📚</span>${media.length?'当前分类无内容':'添加你想看的书、电影、音乐'}</div>`;return;}
+    wrap.innerHTML=filtered.map(m=>`
+      <div class="media-card" data-id="${m.id}">
+        <div class="media-cover" style="background:linear-gradient(135deg,${m.color},${m.color}aa)">${TYPE_IC[m.type]||'⭐'}</div>
+        <div class="media-card-title">${escapeHtml(m.title)}</div>
+        ${m.creator?`<div class="media-card-creator">${escapeHtml(m.creator)}</div>`:''}
+        <div class="media-stars">${'★'.repeat(m.rating||0)}${'☆'.repeat(5-(m.rating||0))}</div>
+        <span class="media-status st-${m.status}">${{want:'想看',doing:'在看',done:'看完'}[m.status]}</span>
+        ${m.review?`<div class="media-review">${escapeHtml(m.review)}</div>`:''}
+        <button class="media-del" data-id="${m.id}">✕</button>
+      </div>`).join('');
+    $$('.media-del',wrap).forEach(b=>b.addEventListener('click',e=>{
+      e.stopPropagation();let media=Store.get('wb:hobby:media',[]);media=media.filter(x=>x.id!==b.dataset.id);Store.set('wb:hobby:media',media);renderMedia();
+    }));
+    $$('.media-card',wrap).forEach(c=>c.addEventListener('click',()=>{
+      const id=c.dataset.id;const m=Store.get('wb:hobby:media',[]).find(x=>x.id===id);if(!m)return;
+      openMediaEditor(m);
+    }));
+  }
+  function openMediaEditor(m){
+    const statusOps=['want','doing','done'].map(s=>`<option value="${s}" ${m.status===s?'selected':''}>${{want:'想看',doing:'在看',done:'看完'}[s]}</option>`).join('');
+    modal({
+      title:`${TYPE_IC[m.type]} ${m.title}`,
+      desc:m.creator||'',
+      content:`
+        <div style="margin-bottom:12px">
+          <label style="font-size:.8rem;color:var(--text-mute)">评分</label>
+          <select id="ed-rating" style="margin-top:4px">
+            ${[0,1,2,3,4,5].map(r=>`<option value="${r}" ${m.rating===r?'selected':''}>${'★'.repeat(r)||'未评'}</option>`).join('')}
+          </select>
+        </div>
+        <div style="margin-bottom:12px">
+          <label style="font-size:.8rem;color:var(--text-mute)">状态</label>
+          <select id="ed-status" style="margin-top:4px">${statusOps}</select>
+        </div>
+        <div>
+          <label style="font-size:.8rem;color:var(--text-mute)">短评</label>
+          <textarea id="ed-review" placeholder="写下你的感受..." style="margin-top:4px">${escapeHtml(m.review||'')}</textarea>
+        </div>`,
+      confirmText:'保存',cancelText:'删除',
+      onConfirm(mask){
+        const rating=parseInt($('#ed-rating',mask).value);const status=$('#ed-status',mask).value;const review=$('#ed-review',mask).value.trim();
+        let media=Store.get('wb:hobby:media',[]);const idx=media.findIndex(x=>x.id===m.id);
+        if(idx>=0){media[idx]={...media[idx],rating,status,review};Store.set('wb:hobby:media',media);renderMedia();toast('已保存');}
+      }
+    }).then(ok=>{ if(!ok){ /* 删除分支：点取消=删除 */ if(confirm('删除该条目？')){let media=Store.get('wb:hobby:media',[]);media=media.filter(x=>x.id!==m.id);Store.set('wb:hobby:media',media);renderMedia();} } });
+  }
+  function addMedia(){
+    const type=$('#media-type').value;const title=$('#media-title').value.trim();if(!title)return;
+    const creator=$('#media-creator').value.trim();const status=$('#media-status').value;
+    const color=COLORS[Math.floor(Math.random()*COLORS.length)];
+    const media=Store.get('wb:hobby:media',[]);
+    media.push({id:Store.uid(),type,title,creator,rating:0,status,color,review:'',addedAt:Date.now()});
+    Store.set('wb:hobby:media',media);
+    $('#media-title').value='';$('#media-creator').value='';$('#media-add').style.display='none';renderMedia();
+  }
+
+  function renderFavs(){
+    const favs=Store.get('wb:hobby:favorites',[]).sort((a,b)=>b.addedAt-a.addedAt);
+    const wrap=$('#fav-list');
+    if(!favs.length){wrap.innerHTML=`<div class="empty"><span class="emoji">⭐</span>收藏你喜欢的链接和内容</div>`;return;}
+    const catIc={'工具':'🔧','灵感':'✨','待读':'📖','学习':'🎓','设计':'🎨'};
+    wrap.innerHTML=favs.map(f=>`
+      <div class="fav-item">
+        <span class="fav-ic">${catIc[f.category]||'🔗'}</span>
+        <div class="fav-info">
+          <div class="fav-title">${f.url?`<a href="${escapeHtml(f.url)}" target="_blank" rel="noopener">${escapeHtml(f.title)}</a>`:escapeHtml(f.title)}</div>
+          ${f.category?`<div class="fav-cat">${escapeHtml(f.category)}</div>`:''}
+        </div>
+        <button class="todo-del" data-id="${f.id}">✕</button>
+      </div>`).join('');
+    $$('.todo-del',wrap).forEach(b=>b.addEventListener('click',()=>{
+      let favs=Store.get('wb:hobby:favorites',[]);favs=favs.filter(x=>x.id!==b.dataset.id);Store.set('wb:hobby:favorites',favs);renderFavs();
+    }));
+  }
+  function addFav(){
+    const title=$('#fav-title').value.trim();if(!title)return;
+    const url=$('#fav-url').value.trim();const cat=$('#fav-cat').value.trim();
+    const favs=Store.get('wb:hobby:favorites',[]);
+    favs.push({id:Store.uid(),title,url:url||null,content:null,category:cat,addedAt:Date.now()});
+    Store.set('wb:hobby:favorites',favs);
+    $('#fav-title').value='';$('#fav-url').value='';$('#fav-cat').value='';$('#fav-add').style.display='none';renderFavs();
+  }
+
+  let editingNoteId=null;
+  function renderNotes(){
+    const q=($('#note-search').value||'').toLowerCase();
+    let notes=Store.get('wb:hobby:notes',[]).sort((a,b)=>b.updatedAt-a.updatedAt);
+    if(q)notes=notes.filter(n=>(n.title+n.body).toLowerCase().includes(q));
+    const wrap=$('#note-list');
+    if(!notes.length){wrap.innerHTML=`<div class="empty"><span class="emoji">💡</span>${q?'无匹配笔记':'记录每一个闪过的灵感'}</div>`;return;}
+    wrap.innerHTML=notes.map(n=>{
+      const preview=n.body.replace(/<[^>]+>/g,'').slice(0,60);
+      return `<div class="note-item" data-id="${n.id}">
+        <div class="note-item-title">${escapeHtml(n.title||'无标题')}</div>
+        <div class="note-item-preview">${escapeHtml(preview)}</div>
+        <div class="note-item-date">${new Date(n.updatedAt).toLocaleString('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})}</div>
+      </div>`;
+    }).join('');
+    $$('.note-item',wrap).forEach(c=>c.addEventListener('click',()=>{
+      const n=Store.get('wb:hobby:notes',[]).find(x=>x.id===c.dataset.id);if(!n)return;
+      editingNoteId=n.id;$('#note-title').value=n.title;$('#note-body').innerHTML=n.body;
+      $('#note-edit').style.display='block';$('#note-search').style.display='none';$('#note-title').focus();
+    }));
+  }
+  function saveNote(){
+    const title=$('#note-title').value.trim();const body=$('#note-body').innerHTML;
+    if(!title && !body.trim()){$('#note-edit').style.display='none';return;}
+    let notes=Store.get('wb:hobby:notes',[]);
+    if(editingNoteId){const idx=notes.findIndex(n=>n.id===editingNoteId);if(idx>=0)notes[idx]={...notes[idx],title,body,updatedAt:Date.now()};}
+    else notes.push({id:Store.uid(),title,body,tags:[],updatedAt:Date.now()});
+    Store.set('wb:hobby:notes',notes);
+    editingNoteId=null;$('#note-title').value='';$('#note-body').innerHTML='';$('#note-edit').style.display='none';$('#note-search').style.display=$('#note-search').dataset.shown==='1'?'block':'none';renderNotes();
+  }
+
+  function init(){
+    $('#media-toggle').addEventListener('click',()=>{const r=$('#media-add');r.style.display=r.style.display==='none'?'block':'none';if(r.style.display!=='none')$('#media-title').focus();});
+    $('#media-add-btn').addEventListener('click',addMedia);
+    $('#media-title').addEventListener('keydown',e=>{if(e.key==='Enter')addMedia();});
+    $$('#media-tabs .chip').forEach(c=>c.addEventListener('click',()=>{
+      $$('#media-tabs .chip').forEach(x=>x.classList.remove('active'));c.classList.add('active');mediaFilter=c.dataset.type;renderMedia();
+    }));
+    $('#fav-toggle').addEventListener('click',()=>{const r=$('#fav-add');r.style.display=r.style.display==='none'?'block':'none';if(r.style.display!=='none')$('#fav-title').focus();});
+    $('#fav-add-btn').addEventListener('click',addFav);
+    $('#fav-title').addEventListener('keydown',e=>{if(e.key==='Enter')addFav();});
+    $('#note-toggle').addEventListener('click',()=>{
+      const ed=$('#note-edit');const search=$('#note-search');
+      if(ed.style.display==='none'){
+        editingNoteId=null;$('#note-title').value='';$('#note-body').innerHTML='';
+        ed.style.display='block';search.style.display='none';$('#note-title').focus();
+      }else{ed.style.display='none';search.style.display=search.dataset.shown==='1'?'block':'none';}
+    });
+    $$('.note-toolbar button').forEach(b=>b.addEventListener('click',()=>{
+      const cmd=b.dataset.cmd,val=b.dataset.val;
+      document.execCommand(cmd,false,val||null);$('#note-body').focus();
+    }));
+    $('#note-save').addEventListener('click',saveNote);
+    $('#note-cancel').addEventListener('click',()=>{editingNoteId=null;$('#note-title').value='';$('#note-body').innerHTML='';$('#note-edit').style.display='none';});
+    $('#note-search').addEventListener('input',renderNotes);
+    renderMedia();renderFavs();renderNotes();
+  }
+  function onShow(){
+    const notes=Store.get('wb:hobby:notes',[]);
+    $('#note-search').style.display = notes.length && $('#note-edit').style.display==='none' ? 'block' : 'none';
+    if(notes.length)$('#note-search').dataset.shown='1';
+    renderMedia();
+  }
+  return {init,onShow};
+})();
+
+/* ============================================================
+   树洞模块
+   ============================================================ */
+const Treehole=(()=>{
+  const ALIASES=['路过的风','夜半的猫','窗外的雨','沉默的树','远方的星','漫步的云','低语的溪','守夜的灯','飘落的叶','静默的山'];
+  let moodChart=null;
+  let unlocked=false;
+  let selectedMood='😊';
+
+  function hasPin(){return !!Store.get('wb:treehole:pin');}
+  function checkUnlock(){
+    if(!hasPin()){unlocked=true;return true;}
+    return unlocked;
+  }
+  function showLock(){
+    $('#tree-lock').style.display='block';
+    $('#tree-content').style.display='none';
+  }
+  function showContent(){
+    $('#tree-lock').style.display='none';
+    $('#tree-content').style.display='block';
+  }
+
+  function renderDiary(){
+    const diaries=Store.get('wb:treehole:diary',[]).sort((a,b)=>b.createdAt-a.createdAt);
+    const wrap=$('#diary-list');
+    if(!diaries.length){wrap.innerHTML=`<div class="empty"><span class="emoji">📖</span>写下今天的心情</div>`;return;}
+    wrap.innerHTML=diaries.slice(0,30).map(d=>`
+      <div class="diary-item" data-id="${d.id}">
+        <div class="diary-head">
+          <span class="diary-mood">${d.mood}</span>
+          <span class="diary-date">${d.date}</span>
+          <span class="diary-score">${d.moodScore}/10</span>
+          <button class="todo-del" data-id="${d.id}" style="margin-left:auto">✕</button>
+        </div>
+        <div class="diary-body">${d.body||'<span style="color:var(--text-mute)">（无内容）</span>'}</div>
+      </div>`).join('');
+    $$('.todo-del',wrap).forEach(b=>b.addEventListener('click',()=>{
+      let d=Store.get('wb:treehole:diary',[]);d=d.filter(x=>x.id!==b.dataset.id);Store.set('wb:treehole:diary',d);renderDiary();renderMoodChart();renderCloud();
+    }));
+  }
+  function saveDiary(){
+    const body=$('#diary-body').innerHTML.trim();
+    const score=parseInt($('#mood-score').value);
+    const date=todayStr();
+    const diaries=Store.get('wb:treehole:diary',[]);
+    // 同日覆盖
+    const idx=diaries.findIndex(d=>d.date===date);
+    const entry={id:idx>=0?diaries[idx].id:Store.uid(),date,mood:selectedMood,moodScore:score,body,createdAt:Date.now()};
+    if(idx>=0)diaries[idx]=entry;else diaries.push(entry);
+    Store.set('wb:treehole:diary',diaries);
+    // 同步 moodLogs
+    let logs=Store.get('wb:treehole:moodLogs',[]);
+    const li=logs.findIndex(l=>l.date===date);
+    const logEntry={date,score,mood:selectedMood};
+    if(li>=0)logs[li]=logEntry;else logs.push(logEntry);
+    Store.set('wb:treehole:moodLogs',logs);
+    $('#diary-body').innerHTML='';$('#diary-edit').style.display='none';renderDiary();renderMoodChart();renderCloud();toast('日记已保存 📖');
+  }
+
+  function renderMoodChart(){
+    const logs=Store.get('wb:treehole:moodLogs',[]).sort((a,b)=>a.date.localeCompare(b.date));
+    const recent=logs.slice(-14);
+    const ctx=$('#mood-chart').getContext('2d');
+    const isDark=document.body.classList.contains('dark-mode');
+    const gridColor=isDark?'rgba(255,255,255,.08)':'rgba(255,255,255,.25)';
+    const textColor=isDark?'#b8b0d0':'#6b6485';
+    if(logs.length){
+      const avg=(logs.reduce((s,l)=>s+l.score,0)/logs.length).toFixed(1);
+      $('#mood-avg').textContent=`平均 ${avg}/10`;
+    }else $('#mood-avg').textContent='';
+    if(moodChart)moodChart.destroy();
+    if(!recent.length){
+      ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height);
+      ctx.fillStyle=textColor;ctx.font='13px "Noto Sans SC"';ctx.textAlign='center';
+      ctx.fillText('记录心情后查看趋势',ctx.canvas.width/2,80);return;
+    }
+    if(!window.ChartLib){
+      ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height);
+      ctx.fillStyle=textColor;ctx.font='12px "Noto Sans SC"';ctx.textAlign='left';
+      recent.forEach((l,i)=>{
+        const y=20+i*16;
+        ctx.fillText(`${l.mood} ${l.date.slice(5)}: ${l.score}/10`,10,y);
+      });
+      return;
+    }
+    moodChart=new window.ChartLib(ctx,{type:'line',data:{
+      labels:recent.map(l=>l.date.slice(5)),
+      datasets:[{data:recent.map(l=>l.score),borderColor:'#f472b6',backgroundColor:'rgba(244,114,182,.15)',fill:true,tension:.35,pointRadius:5,pointBackgroundColor:recent.map(l=>l.mood),pointBorderColor:'#fff',pointBorderWidth:1.5}]
+    },options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:gridColor},ticks:{color:textColor,font:{size:10}}},y:{min:1,max:10,grid:{color:gridColor},ticks:{color:textColor,font:{size:10}}}}}});
+  }
+  function renderCloud(){
+    const logs=Store.get('wb:treehole:moodLogs',[]);
+    const wrap=$('#mood-cloud');
+    if(!logs.length){wrap.innerHTML=`<span style="color:var(--text-mute);font-size:.85rem">暂无情绪数据</span>`;return;}
+    const count={};
+    logs.forEach(l=>{count[l.mood]=(count[l.mood]||0)+1;});
+    const max=Math.max(...Object.values(count));
+    wrap.innerHTML=Object.entries(count).sort((a,b)=>b[1]-a[1]).map(([m,c])=>{
+      const size=14+(c/max)*22;
+      return `<span class="mood-tag" style="font-size:${size}px" title="${c}次">${m}</span>`;
+    }).join('');
+  }
+
+  function renderWhispers(){
+    const ws=Store.get('wb:treehole:whispers',[]).sort((a,b)=>b.createdAt-a.createdAt);
+    const wrap=$('#whisper-list');
+    if(!ws.length){wrap.innerHTML=`<div class="empty"><span class="emoji">🍃</span>把藏在心里的话，投进树洞</div>`;return;}
+    wrap.innerHTML=ws.map(w=>`
+      <div class="whisper-item ${w.healed?'whisper-healed':''}" data-id="${w.id}">
+        <div class="whisper-alias">@${escapeHtml(w.alias)}</div>
+        <div class="whisper-content">${escapeHtml(w.content)}</div>
+        <div class="whisper-meta">
+          <span>${timeAgo(w.createdAt)}</span>
+          <div>
+            ${!w.healed?`<button class="btn btn-ghost btn-sm" data-act="heal" data-id="${w.id}">已释怀</button>`:''}
+            <button class="btn btn-ghost btn-sm" data-act="del" data-id="${w.id}">删除</button>
+          </div>
+        </div>
+      </div>`).join('');
+    $$('[data-act=heal]',wrap).forEach(b=>b.addEventListener('click',()=>{
+      let ws=Store.get('wb:treehole:whispers',[]);const i=ws.findIndex(x=>x.id===b.dataset.id);if(i>=0){ws[i].healed=true;Store.set('wb:treehole:whispers',ws);renderWhispers();}
+    }));
+    $$('[data-act=del]',wrap).forEach(b=>b.addEventListener('click',()=>{
+      let ws=Store.get('wb:treehole:whispers',[]);ws=ws.filter(x=>x.id!==b.dataset.id);Store.set('wb:treehole:whispers',ws);renderWhispers();
+    }));
+  }
+  function sendWhisper(){
+    const input=$('#whisper-input');const content=input.value.trim();if(!content)return;
+    const alias=ALIASES[Math.floor(Math.random()*ALIASES.length)];
+    const ws=Store.get('wb:treehole:whispers',[]);
+    ws.push({id:Store.uid(),alias,content,healed:false,createdAt:Date.now()});
+    Store.set('wb:treehole:whispers',ws);input.value='';renderWhispers();
+  }
+
+  function timeAgo(ts){
+    const diff=Date.now()-ts;const m=Math.floor(diff/60000);const h=Math.floor(diff/3600000);const d=Math.floor(diff/86400000);
+    if(d>0)return d+'天前';if(h>0)return h+'小时前';if(m>0)return m+'分钟前';return '刚刚';
+  }
+
+  function setPin(){
+    modal({
+      title:'设置 PIN 锁',
+      desc:'为树洞设置一个 PIN 码（提示：此为简易加密，仅防止他人随手查看）',
+      content:`<input type="password" id="pin-set" placeholder="输入 4-8 位 PIN" maxlength="8" style="text-align:center;margin-bottom:10px"><input type="password" id="pin-set2" placeholder="再次输入" maxlength="8" style="text-align:center">`,
+      confirmText:'设置',onConfirm(mask){
+        const p1=$('#pin-set',mask).value;const p2=$('#pin-set2',mask).value;
+        if(p1.length<4){toast('PIN 至少 4 位');return false;}
+        if(p1!==p2){toast('两次输入不一致');return false;}
+        Store.set('wb:treehole:pin',btoa(p1));unlocked=true;$('#tree-pin-remove').style.display='inline-flex';toast('PIN 已设置');
+      }
+    });
+  }
+
+  function init(){
+    $('#diary-toggle').addEventListener('click',()=>{
+      const ed=$('#diary-edit');ed.style.display=ed.style.display==='none'?'block':'none';
+      if(ed.style.display!=='none'){$('#mood-score').value=7;$('#mood-score-val').textContent='7';selectedMood='😊';$$('.mood-chip').forEach(c=>c.classList.toggle('active',c.dataset.mood==='😊'));$('#diary-body').focus();}
+    });
+    $$('.mood-chip').forEach(c=>c.addEventListener('click',()=>{
+      $$('.mood-chip').forEach(x=>x.classList.remove('active'));c.classList.add('active');selectedMood=c.dataset.mood;
+    }));
+    $('#mood-score').addEventListener('input',e=>{$('#mood-score-val').textContent=e.target.value;});
+    $('#diary-save').addEventListener('click',saveDiary);
+    $('#diary-cancel').addEventListener('click',()=>{$('#diary-edit').style.display='none';});
+    $('#whisper-send').addEventListener('click',sendWhisper);
+    $('#whisper-input').addEventListener('keydown',e=>{if(e.key==='Enter')sendWhisper();});
+    $('#tree-unlock').addEventListener('click',()=>{
+      const input=$('#tree-pin-input');const pin=input.value;
+      if(atob(Store.get('wb:treehole:pin'))===pin){unlocked=true;showContent();renderAll();}
+      else{toast('PIN 码错误');input.value='';}
+    });
+    $('#tree-pin-input').addEventListener('keydown',e=>{if(e.key==='Enter')$('#tree-unlock').click();});
+    $('#tree-pin-set').addEventListener('click',setPin);
+    $('#tree-pin-remove').addEventListener('click',()=>{
+      modal({title:'解除 PIN 锁？',desc:'解除后树洞不再需要密码。',confirmText:'确认解除',onConfirm(){Store.del('wb:treehole:pin');$('#tree-pin-remove').style.display='none';toast('已解除 PIN 锁');}});
+    });
+  }
+  function renderAll(){renderDiary();renderMoodChart();renderCloud();renderWhispers();$('#tree-pin-remove').style.display=hasPin()?'inline-flex':'none';}
+  function onShow(){
+    if(!checkUnlock()){showLock();$('#tree-pin-input').value='';$('#tree-pin-input').focus?.();return;}
+    showContent();renderAll();
+  }
+  return {init,onShow};
+})();
+
+/* ============================================================
+   启动
+   ============================================================ */
+document.addEventListener('DOMContentLoaded',()=>{
+  if(window.matchMedia('(prefers-color-scheme: dark)').matches)document.body.classList.add('dark-mode');
+  renderDate();
+  setInterval(renderDate,60000);
+  Life.init();
+  Fitness.init();
+  Hobby.init();
+  Treehole.init();
+  // 模块切换
+  $$('.nav-btn[data-tab],.mobile-tabbar .mtb').forEach(b=>b.addEventListener('click',()=>switchModule(b.dataset.tab)));
+  // 导出
+  $('#btn-export').addEventListener('click',()=>{
+    const data=Store.exportAll();
+    const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+    a.download=`workbench-backup-${todayStr()}.json`;a.click();
+    URL.revokeObjectURL(a.href);toast('备份已导出');
+  });
+  // 导入
+  $('#btn-import').addEventListener('click',()=>$('#file-import').click());
+  $('#file-import').addEventListener('change',e=>{
+    const f=e.target.files[0];if(!f)return;
+    const reader=new FileReader();
+    reader.onload=()=>{
+      try{
+        const data=JSON.parse(reader.result);
+        const n=Store.importAll(data);
+        toast(`已导入 ${n} 项数据，即将刷新`);setTimeout(()=>location.reload(),800);
+      }catch(err){toast('导入失败：文件格式错误');}
+    };
+    reader.readAsText(f);e.target.value='';
+  });
+  // 清空
+  $('#btn-clear').addEventListener('click',()=>{
+    modal({title:'清空所有数据？',desc:'此操作将删除生活、健身、爱好、树洞的全部本地数据，且不可恢复。建议先导出备份。',confirmText:'确认清空',onConfirm:()=>{
+      Store.clearAll();toast('已清空，即将刷新');setTimeout(()=>location.reload(),800);
+    }});
+  });
+  // 恢复上次模块
+  switchModule(Store.get('wb:lastModule','life'));
+
+  // ===== PWA：Service Worker 注册 =====
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.register('sw.js').catch(err=>console.log('SW 注册失败:',err));
+  }
+
+  // ===== PWA：安装引导（捕获 beforeinstallprompt）=====
+  let deferredPrompt = null;
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    showInstallBanner();
+  });
+
+  function showInstallBanner(){
+    // 避免重复显示
+    if(document.querySelector('.install-banner')) return;
+    // 已经安装过则不显示
+    if(window.matchMedia('(display-mode: standalone)').matches) return;
+
+    const banner = document.createElement('div');
+    banner.className = 'install-banner glass-strong';
+    banner.innerHTML = `
+      <span style="font-size:1.4rem">📱</span>
+      <div style="flex:1">
+        <div style="font-size:.88rem;font-weight:500">安装到主屏幕</div>
+        <div style="font-size:.74rem;color:var(--text-soft)">像 App 一样全屏使用，离线可用</div>
+      </div>
+      <button class="btn btn-primary btn-sm" id="install-now">安装</button>
+      <button class="btn btn-ghost btn-sm" id="install-dismiss" style="padding:5px 8px">✕</button>
+    `;
+    document.body.appendChild(banner);
+
+    $('#install-now').addEventListener('click', async () => {
+      if(deferredPrompt){
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if(outcome === 'accepted') toast('安装成功！请从主屏幕打开 🎉');
+        deferredPrompt = null;
+        banner.remove();
+      }
+    });
+    $('#install-dismiss').addEventListener('click', () => banner.remove());
+  }
+
+  // 检测是否已安装（standalone 模式）
+  window.addEventListener('appinstalled', () => {
+    document.querySelector('.install-banner')?.remove();
+    toast('工作台已安装 🎉');
+  });
+
+  // iOS 不支持 beforeinstallprompt，检测 iOS Safari 给出引导
+  if(!window.matchMedia('(display-mode: standalone)').matches){
+    const isIOS = /iphone|ipad|ipod/.test(navigator.userAgent.toLowerCase());
+    const isSafari = /^((?!chrome|android|crios|fxios).)*safari/i.test(navigator.userAgent);
+    if(isIOS && isSafari && !sessionStorage.getItem('ios-hint-shown')){
+      setTimeout(()=>{
+        const banner = document.createElement('div');
+        banner.className = 'install-banner glass-strong';
+        banner.innerHTML = `
+          <span style="font-size:1.4rem">📲</span>
+          <div style="flex:1">
+            <div style="font-size:.86rem;font-weight:500">添加到主屏幕</div>
+            <div style="font-size:.74rem;color:var(--text-soft)">点击底部「分享」<span style="font-size:1rem">⎋</span>→「添加到主屏幕」</div>
+          </div>
+          <button class="btn btn-ghost btn-sm" id="ios-dismiss" style="padding:5px 8px">✕</button>
+        `;
+        document.body.appendChild(banner);
+        $('#ios-dismiss').addEventListener('click', ()=>{banner.remove();sessionStorage.setItem('ios-hint-shown','1');});
+      }, 2000);
+    }
+  }
+});
+</script>
+</body>
+</html>
